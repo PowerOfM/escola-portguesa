@@ -10,6 +10,8 @@ interface Props {
   hideTitle?: boolean;
   heroImage?: string;
   navPage?: string;
+  titleEdit?: string;
+  heroImageEdit?: string;
 }
 
 const {
@@ -19,6 +21,8 @@ const {
   hideTitle = false,
   heroImage,
   navPage,
+  titleEdit,
+  heroImageEdit,
 } = Astro.props;
 const cssFiles = css ? (Array.isArray(css) ? css : [css]) : [];
 
@@ -85,6 +89,34 @@ const ogImage = new URL(
       defer
       src="https://cloud.umami.is/script.js"
       data-website-id="02dcab0d-bafc-483a-b08a-38631d3e1677"></script>
+
+    <!-- Web Studio visual bridge (zero cost for regular site visitors) -->
+    <script is:inline>
+      if (window.self !== window.top) {
+        var allowed = ["https://studio.greatby.design", "http://localhost:5173"];
+        var parentOrigin = "";
+        try {
+          if (document.referrer) {
+            parentOrigin = new URL(document.referrer).origin;
+          } else if (
+            window.location.ancestorOrigins &&
+            window.location.ancestorOrigins.length
+          ) {
+            parentOrigin = window.location.ancestorOrigins[0];
+          }
+        } catch (e) {}
+        if (allowed.indexOf(parentOrigin) !== -1) {
+          var cfg = document.createElement("script");
+          cfg.src = "/assets/js/web-editor-site.js";
+          cfg.async = false;
+          document.head.appendChild(cfg);
+          var s = document.createElement("script");
+          s.src = parentOrigin + "/bridge.js";
+          s.async = false;
+          document.head.appendChild(s);
+        }
+      }
+    </script>
   </head>
   <body class={hideTitle ? "home" : undefined}>
     <Header navPage={navPage} />
@@ -94,10 +126,15 @@ const ogImage = new URL(
         <Fragment>
           <section class="page-hero">
             <div class="page-hero-bg">
-              <img src={heroImage} alt={title} />
+              <img
+                src={heroImage}
+                alt={title}
+                data-edit={heroImageEdit}
+                data-edit-type={heroImageEdit ? "image" : undefined}
+              />
             </div>
             <div class="page-hero-content">
-              <h1>{title}</h1>
+              <h1 data-edit={titleEdit}>{title}</h1>
             </div>
           </section>
           <div class="page-divider" />
@@ -106,7 +143,7 @@ const ogImage = new URL(
         <Fragment>
           <section class="page-title">
             <div class="container">
-              <h1>{title}</h1>
+              <h1 data-edit={titleEdit}>{title}</h1>
             </div>
           </section>
           <div class="page-divider" />

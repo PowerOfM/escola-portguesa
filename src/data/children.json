@@ -1,0 +1,55 @@
+{
+  "title": "Children's Classes",
+  "heroImage": "/assets/images/curriculum-hero.jpeg",
+  "features": [
+    {
+      "title": "Proficiency Certification",
+      "body": "The Camões Institute (Embassy of Portugal) in Canada uses QuaREPE to align language proficiency levels with competence blocks, enabling certification of proficiency in Portuguese."
+    },
+    {
+      "title": "Heritage Language Teaching",
+      "body": "QuaREPE serves as a reference for teaching Portuguese to heritage learners in Canadian cities, aiding in curriculum development."
+    },
+    {
+      "title": "Framework Alignment",
+      "body": "While sometimes linked with the Common European Framework of Reference for Languages (CEFR), QuaREPE is specifically focused on the teaching of Portuguese abroad."
+    }
+  ],
+  "fees": {
+    "image": "/assets/images/fees-classroom.jpeg",
+    "heading": "School Fees",
+    "tiers": [
+      {
+        "label": "1 Child",
+        "amount": "$500",
+        "period": "per year",
+        "featured": false
+      },
+      {
+        "label": "2 Siblings",
+        "amount": "$850",
+        "period": "per year",
+        "featured": true
+      },
+      {
+        "label": "3 Siblings",
+        "amount": "$1,000",
+        "period": "per year",
+        "featured": false
+      }
+    ],
+    "paymentIntro": "Families may choose to pay tuition in one full payment or in two installments.",
+    "fullPayment": {
+      "heading": "1. One Full Payment",
+      "eTransferDue": "due November 30",
+      "chequeDue": "due November 30",
+      "cashDue": "due November 30"
+    },
+    "installments": {
+      "heading": "2. Two Installments",
+      "eTransferDue": "1st installment due November 30 / 2nd installment due January 31",
+      "chequeDue": "1st dated November 30 / 2nd dated January 31",
+      "cashDue": "1st due November 30 / 2nd due January 31"
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "name": "Escola Portuguesa Nossa Senhora de Fátima",
+  "framework": "astro",
+  "pages": [
+    { "label": "Home", "path": "/", "dataFiles": ["src/data/home.json", "src/data/site.json"] },
+    { "label": "Children's Classes & Fees", "path": "/children", "dataFiles": ["src/data/children.json", "src/data/site.json"] },
+    { "label": "Adults Classes", "path": "/adults", "dataFiles": ["src/data/adults.json"] },
+    { "label": "Photo Gallery", "path": "/gallery", "dataFiles": ["src/data/gallery.json"] },
+    { "label": "Our School (About)", "path": "/about", "dataFiles": ["src/data/about.json"] },
+    { "label": "Calendar", "path": "/calendar", "dataFiles": ["src/data/calendar-page.json", "src/data/calendar.json", "src/data/site.json"] },
+    { "label": "Contact & Registration", "path": "/contact", "dataFiles": ["src/data/contact.json", "src/data/site.json"] }
+  ],
+  "globals": {
+    "label": "Site-Wide Settings",
+    "file": "src/data/site.json",
+    "groups": [
+      {
+        "label": "Enrollment & School Year",
+        "description": "Controls registration buttons, waitlist notices, and school year dates across Home, Children, Calendar, and Contact pages.",
+        "fields": [
+          { "path": "enrollment.status", "label": "Enrollment Status", "type": "select", "options": ["open", "waitlist", "closed"] },
+          { "path": "enrollment.currentYear", "label": "Current School Year (e.g. 2026/27)", "type": "text" },
+          { "path": "enrollment.nextYear", "label": "Next School Year (e.g. 2027/28)", "type": "text" },
+          { "path": "schoolYear.start", "label": "First Day of Classes", "type": "text" },
+          { "path": "schoolYear.end", "label": "Last Day of Classes", "type": "text" },
+          { "path": "classDays", "label": "Class Schedule Summary", "type": "text" }
+        ]
+      },
+      {
+        "label": "School Emails",
+        "description": "Displayed in the footer, contact cards, tuition e-transfer instructions, and inquiry form submissions.",
+        "fields": [
+          { "path": "email.general", "label": "General Inquiries Email", "type": "text" },
+          { "path": "email.admin", "label": "Administration Email", "type": "text" },
+          { "path": "email.payments", "label": "E-Transfer Payments Email", "type": "text" }
+        ]
+      },
+      {
+        "label": "Campus Location",
+        "fields": [
+          { "path": "address.name", "label": "Campus / Building Name", "type": "text" },
+          { "path": "address.street", "label": "Street Address", "type": "text" },
+          { "path": "address.city", "label": "City", "type": "text" },
+          { "path": "address.province", "label": "Province", "type": "text" },
+          { "path": "address.postal", "label": "Postal Code", "type": "text" }
+        ]
+      }
+    ],
+    "fields": []
+  },
+  "collections": [
+    {
+      "id": "teachers",
+      "label": "Teachers",
+      "pagePath": "/about",
+      "sortDescription": "Drag and drop items by their grip handle (⋮⋮) to reorder",
+      "type": "directory-markdown",
+      "directory": "src/data/teachers",
+      "extension": ".md",
+      "orderedByPrefix": true,
+      "titleField": "name",
+      "fields": [
+        { "name": "name", "label": "Teacher Name", "type": "text", "required": true },
+        { "name": "level", "label": "Class / Level", "type": "text" },
+        { "name": "image", "label": "Photo", "type": "image" },
+        { "name": "body", "label": "Biography (Markdown)", "type": "markdown" }
+      ]
+    },
+    {
+      "id": "curriculum",
+      "label": "Curriculum Levels",
+      "pagePath": "/children",
+      "sortDescription": "Drag and drop items by their grip handle (⋮⋮) to reorder",
+      "type": "directory-markdown",
+      "directory": "src/data/curriculum",
+      "extension": ".md",
+      "orderedByPrefix": true,
+      "titleField": "title",
+      "fields": [
+        { "name": "title", "label": "Level Title", "type": "text", "required": true },
+        { "name": "teacher", "label": "Assigned Teacher", "type": "text" },
+        { "name": "body", "label": "Curriculum Details (Markdown)", "type": "markdown" }
+      ]
+    },
+    {
+      "id": "calendar",
+      "label": "Saturday Schedule Dates",
+      "pagePath": "/calendar",
+      "sortDescription": "Sorted chronologically by date (YYYY-MM-DD)",
+      "type": "json-array",
+      "file": "src/data/calendar.json",
+      "titleField": "date",
+      "fields": [
+        { "name": "date", "label": "Date (YYYY-MM-DD)", "type": "date", "required": true },
+        { "name": "school", "label": "Classes Held?", "type": "boolean" },
+        { "name": "note", "label": "Special Note / Holiday", "type": "text" },
+        { "name": "highlight", "label": "Highlight Row?", "type": "boolean" }
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "Photo Gallery",
+      "pagePath": "/gallery",
+      "sortDescription": "Drag and drop thumbnails to reorder photos (order saved in src/data/gallery.json)",
+      "type": "media-folder",
+      "directory": "public/assets/gallery",
+      "file": "src/data/gallery.json"
+    }
+  ],
+  "media": {
+    "imagesDir": "public/assets/images",
+    "galleryDir": "public/assets/gallery",
+    "publicPrefix": "public",
+    "maxDimension": 1920,
+    "quality": 0.84
+  },
+  "permissions": {
+    "editablePrefixes": [
+      "src/data/",
+      "src/pages/",
+      "src/components/",
+      "src/layouts/",
+      "public/assets/",
+      ".web-editor.json"
+    ],
+    "protectedPaths": [
+      "package.json",
+      "astro.config.mjs",
+      "wrangler.toml",
+      ".github/"
+    ]
+  },
+  "aiContext": "This is an Astro 5 static website for Escola Portuguesa Nossa Senhora de Fátima (a Portuguese language school in Vancouver, BC). Design tokens live in public/assets/css/main.css (--primary: #143221 dark green, Prata serif headings, Inter body, Crimson Pro nav). Keep copy warm, community-oriented, and preserve bilingual Portuguese/English headings where used. Whenever adding new content fields, pages, or collections, wire data-edit='src/data/...#...' attributes onto HTML elements and register any new pages or collections in .web-editor.json so clients can edit them visually."
+}

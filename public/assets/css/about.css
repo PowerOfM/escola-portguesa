@@ -67,6 +67,12 @@
   gap: 22px;
 }
 
+.teacher-card-bio {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
 .teacher-card-image {
   width: 300px;
   height: 400px;

@@ -1,31 +1,33 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import site from "../data/site.json";
-import { enrollment, enrollmentCopy } from "../utils/enrollment";
+import contactData from "../data/contact.json";
+import { enrollment, enrollmentCopyFor } from "../utils/enrollment";
 
 const isWaitlist = enrollment.status === "waitlist";
 const showRegistrationForm = enrollment.status !== "closed";
-const closedFormIntro = enrollmentCopy({
-  open: "",
-  waitlist: "",
-  closed:
-    "Enrollment for the {currentYear} school year has now ended. Registration for the {nextYear} school year will open early next year. If you'd like to register your interest for next year, please send us a message below and we'll follow up once registration opens.",
-});
+const closedFormIntro = enrollmentCopyFor("closed", contactData.closedForm.intro);
 ---
 
 <Layout
-  title="Contact & Registration"
+  title={contactData.title}
   css="contact"
-  heroImage="/assets/images/contact-hero.jpeg"
+  heroImage={contactData.heroImage}
   navPage="contact"
+  titleEdit="src/data/contact.json#title"
+  heroImageEdit="src/data/contact.json#heroImage"
 >
   <section class="contact-info">
     <div class="container">
-      <h2>Get in Touch</h2>
+      <h2 data-edit="src/data/contact.json#infoHeading">
+        {contactData.infoHeading}
+      </h2>
       <div class="contact-cards">
         <div class="info-card">
           <div class="info-card-header">
-            <h3>Address</h3>
+            <h3 data-edit="src/data/contact.json#cards.addressHeading">
+              {contactData.cards.addressHeading}
+            </h3>
             <div class="info-card-icon info-card-icon--green">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -44,19 +46,32 @@ const closedFormIntro = enrollmentCopy({
             </div>
           </div>
           <p>
-            <strong>{site.address.name}</strong>
+            <strong data-edit="src/data/site.json#address.name">
+              {site.address.name}
+            </strong>
             <br />
-            {site.address.street}
+            <span data-edit="src/data/site.json#address.street">
+              {site.address.street}
+            </span>
             <br />
-            {site.address.city}, {site.address.province}
+            <span data-edit="src/data/site.json#address.city">
+              {site.address.city}
+            </span>,{" "}
+            <span data-edit="src/data/site.json#address.province">
+              {site.address.province}
+            </span>
             <br />
-            {site.address.postal}
+            <span data-edit="src/data/site.json#address.postal">
+              {site.address.postal}
+            </span>
           </p>
         </div>
 
         <div class="info-card">
           <div class="info-card-header">
-            <h3>Emails</h3>
+            <h3 data-edit="src/data/contact.json#cards.emailsHeading">
+              {contactData.cards.emailsHeading}
+            </h3>
             <div class="info-card-icon info-card-icon--yellow">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -76,18 +91,37 @@ const closedFormIntro = enrollmentCopy({
           </div>
           <div class="contact-emails">
             <div class="contact-email">
-              <strong>General Inquiries</strong>
-              <a href={`mailto:${site.email.general}`}>{site.email.general}</a>
+              <strong data-edit="src/data/contact.json#emailLabels.general">
+                {contactData.emailLabels.general}
+              </strong>
+              <a
+                href={`mailto:${site.email.general}`}
+                data-edit="src/data/site.json#email.general"
+              >
+                {site.email.general}
+              </a>
             </div>
 
             <div class="contact-email">
-              <strong>Administration</strong>
-              <a href={`mailto:${site.email.admin}`}>{site.email.admin}</a>
+              <strong data-edit="src/data/contact.json#emailLabels.admin">
+                {contactData.emailLabels.admin}
+              </strong>
+              <a
+                href={`mailto:${site.email.admin}`}
+                data-edit="src/data/site.json#email.admin"
+              >
+                {site.email.admin}
+              </a>
             </div>
 
             <div class="contact-email">
-              <strong>E-Transfer Payments</strong>
-              <a href={`mailto:${site.email.payments}`}>
+              <strong data-edit="src/data/contact.json#emailLabels.payments">
+                {contactData.emailLabels.payments}
+              </strong>
+              <a
+                href={`mailto:${site.email.payments}`}
+                data-edit="src/data/site.json#email.payments"
+              >
                 {site.email.payments}
               </a>
             </div>
@@ -99,219 +133,307 @@ const closedFormIntro = enrollmentCopy({
 
   <section class="contact-form-section section-tinted">
     <div class="container">
-      {showRegistrationForm && (
-        <Fragment>
-          <h2>Enrollment Inquiry Form</h2>
-          <p class="contact-form-intro">
-            Fill out this form to start the enrollment process or ask questions
-            about our programs.
-            {isWaitlist && (
-              <Fragment>
-                <br />
-                <br />
-                Please note that we are reaching capacity for the current school
-                year, but you can still join our waitlist below. We'll reach out
-                to confirm if a spot becomes available.
-              </Fragment>
-            )}
-          </p>
-
-          <form
-            class="contact-form"
-            action={"https://formsubmit.co/" + site.email.general}
-            method="post"
+      <div
+        data-show-if="src/data/site.json#enrollment.status!=closed"
+        hidden={!showRegistrationForm}
+      >
+        <h2 data-edit="src/data/contact.json#openForm.heading">
+          {contactData.openForm.heading}
+        </h2>
+        <p class="contact-form-intro">
+          <span data-edit="src/data/contact.json#openForm.intro">
+            {contactData.openForm.intro}
+          </span>
+          <span
+            data-show-if="src/data/site.json#enrollment.status==waitlist"
+            hidden={!isWaitlist}
           >
-            <input
-              type="hidden"
-              name="_subject"
-              value={
-                isWaitlist
-                  ? "Website Waitlist Inquiry"
-                  : "Website Enrollment Inquiry"
-              }
-            />
-            <div class="contact-form-group">
-              <label class="contact-form-label">Enrollment Type</label>
-              <div class="contact-form-radio-group">
-                <label class="contact-form-radio">
-                  <input
-                    type="radio"
-                    name="enrollment-type"
-                    value="new"
-                    checked
-                  />
-                  <span>New Student</span>
-                </label>
-                <label class="contact-form-radio">
-                  <input
-                    type="radio"
-                    name="enrollment-type"
-                    value="returning"
-                  />
-                  <span>Returning Student</span>
-                </label>
-              </div>
-            </div>
+            <br />
+            <br />
+            <span data-edit="src/data/contact.json#openForm.waitlistNotice">
+              {contactData.openForm.waitlistNotice}
+            </span>
+          </span>
+        </p>
 
+        <form
+          class="contact-form"
+          action={"https://formsubmit.co/" + site.email.general}
+          method="post"
+        >
+          <input
+            type="hidden"
+            name="_subject"
+            value={
+              isWaitlist
+                ? "Website Waitlist Inquiry"
+                : "Website Enrollment Inquiry"
+            }
+          />
+          <div class="contact-form-group">
+            <label
+              class="contact-form-label"
+              data-edit="src/data/contact.json#openForm.fields.enrollmentTypeLabel"
+            >
+              {contactData.openForm.fields.enrollmentTypeLabel}
+            </label>
+            <div class="contact-form-radio-group">
+              <label class="contact-form-radio">
+                <input
+                  type="radio"
+                  name="enrollment-type"
+                  value="new"
+                  checked
+                />
+                <span data-edit="src/data/contact.json#openForm.fields.newStudentOption">
+                  {contactData.openForm.fields.newStudentOption}
+                </span>
+              </label>
+              <label class="contact-form-radio">
+                <input
+                  type="radio"
+                  name="enrollment-type"
+                  value="returning"
+                />
+                <span data-edit="src/data/contact.json#openForm.fields.returningStudentOption">
+                  {contactData.openForm.fields.returningStudentOption}
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="contact-form-row">
+            <div class="contact-form-group">
+              <label
+                for="parent-name"
+                class="contact-form-label"
+                data-edit="src/data/contact.json#openForm.fields.parentNameLabel"
+              >
+                {contactData.openForm.fields.parentNameLabel}
+              </label>
+              <input
+                type="text"
+                id="parent-name"
+                name="parent-name"
+                placeholder={contactData.openForm.fields.parentNamePlaceholder}
+                required
+              />
+            </div>
+            <div class="contact-form-group">
+              <label
+                for="email"
+                class="contact-form-label"
+                data-edit="src/data/contact.json#openForm.fields.emailLabel"
+              >
+                {contactData.openForm.fields.emailLabel}
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder={contactData.openForm.fields.emailPlaceholder}
+                required
+              />
+            </div>
+          </div>
+
+          <fieldset class="contact-form-fieldset">
+            <legend data-edit="src/data/contact.json#openForm.fields.studentSectionLegend">
+              {contactData.openForm.fields.studentSectionLegend}
+            </legend>
             <div class="contact-form-row">
               <div class="contact-form-group">
-                <label for="parent-name" class="contact-form-label">
-                  Parent/Guardian Name *
+                <label
+                  for="child-name"
+                  class="contact-form-label"
+                  data-edit="src/data/contact.json#openForm.fields.childNameLabel"
+                >
+                  {contactData.openForm.fields.childNameLabel}
                 </label>
                 <input
                   type="text"
-                  id="parent-name"
-                  name="parent-name"
-                  placeholder="Your full name"
-                  required
+                  id="child-name"
+                  name="child-name"
+                  placeholder={contactData.openForm.fields.childNamePlaceholder}
                 />
               </div>
               <div class="contact-form-group">
-                <label for="email" class="contact-form-label">
-                  Email Address *
+                <label
+                  for="child-age"
+                  class="contact-form-label"
+                  data-edit="src/data/contact.json#openForm.fields.childAgeLabel"
+                >
+                  {contactData.openForm.fields.childAgeLabel}
                 </label>
                 <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  placeholder="your.email@example.com"
-                  required
+                  type="number"
+                  id="child-age"
+                  name="child-age"
+                  placeholder={contactData.openForm.fields.childAgePlaceholder}
                 />
               </div>
             </div>
-
-            <fieldset class="contact-form-fieldset">
-              <legend>Student Information</legend>
-              <div class="contact-form-row">
-                <div class="contact-form-group">
-                  <label for="child-name" class="contact-form-label">
-                    Child's Name
-                  </label>
-                  <input
-                    type="text"
-                    id="child-name"
-                    name="child-name"
-                    placeholder="Child's full name"
-                  />
-                </div>
-                <div class="contact-form-group">
-                  <label for="child-age" class="contact-form-label">
-                    Child's Age
-                  </label>
-                  <input
-                    type="number"
-                    id="child-age"
-                    name="child-age"
-                    placeholder="Age"
-                  />
-                </div>
-              </div>
-              <div class="contact-form-group">
-                <label for="grade-level" class="contact-form-label">
-                  Desired Grade Level
-                </label>
-                <input
-                  type="text"
-                  id="grade-level"
-                  name="grade-level"
-                  placeholder="Please enter the desired grade or comprehension level"
-                />
-              </div>
-            </fieldset>
-
             <div class="contact-form-group">
-              <label for="message" class="contact-form-label">
-                Questions or Comments
+              <label
+                for="grade-level"
+                class="contact-form-label"
+                data-edit="src/data/contact.json#openForm.fields.gradeLevelLabel"
+              >
+                {contactData.openForm.fields.gradeLevelLabel}
               </label>
-              <textarea
-                id="message"
-                name="message"
-                rows={5}
-                placeholder="Tell us about your child's Portuguese language experience, any questions you have, or special considerations..."
-              ></textarea>
+              <input
+                type="text"
+                id="grade-level"
+                name="grade-level"
+                placeholder={contactData.openForm.fields.gradeLevelPlaceholder}
+              />
             </div>
+          </fieldset>
 
-            <input
-              type="hidden"
-              name="_next"
-              value="https://escolaportuguesavancouver.ca/contact-thanks"
-            />
+          <div class="contact-form-group">
+            <label
+              for="message"
+              class="contact-form-label"
+              data-edit="src/data/contact.json#openForm.fields.messageLabel"
+            >
+              {contactData.openForm.fields.messageLabel}
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows={5}
+              placeholder={contactData.openForm.fields.messagePlaceholder}
+            ></textarea>
+          </div>
 
-            <div class="contact-form-actions">
-              <button type="submit" class="btn-primary">
-                {isWaitlist ? "Join Waitlist" : "Submit Enrollment Inquiry"}
-              </button>
-              <p class="contact-form-note">* Required fields.</p>
-            </div>
-          </form>
-        </Fragment>
-      )}
-      {!showRegistrationForm && (
-        <Fragment>
-          <h2>Contact Us</h2>
-          <p class="contact-form-intro">{closedFormIntro}</p>
+          <input
+            type="hidden"
+            name="_next"
+            value="https://escolaportuguesavancouver.ca/contact-thanks"
+          />
 
-          <form
-            class="contact-form"
-            action={"https://formsubmit.co/" + site.email.general}
-            method="post"
-          >
-            <input type="hidden" name="_subject" value="Website Contact" />
+          <div class="contact-form-actions">
+            <button type="submit" class="btn-primary">
+              <span
+                data-show-if="src/data/site.json#enrollment.status==waitlist"
+                hidden={!isWaitlist}
+                data-edit="src/data/contact.json#openForm.fields.submitWaitlistButton"
+              >
+                {contactData.openForm.fields.submitWaitlistButton}
+              </span>
+              <span
+                data-show-if="src/data/site.json#enrollment.status!=waitlist"
+                hidden={isWaitlist}
+                data-edit="src/data/contact.json#openForm.fields.submitOpenButton"
+              >
+                {contactData.openForm.fields.submitOpenButton}
+              </span>
+            </button>
+            <p
+              class="contact-form-note"
+              data-edit="src/data/contact.json#openForm.fields.requiredNote"
+            >
+              {contactData.openForm.fields.requiredNote}
+            </p>
+          </div>
+        </form>
+      </div>
 
-            <div class="contact-form-row">
-              <div class="contact-form-group">
-                <label for="name" class="contact-form-label">
-                  Name *
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  placeholder="Your full name"
-                  required
-                />
-              </div>
-              <div class="contact-form-group">
-                <label for="email" class="contact-form-label">
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  placeholder="your.email@example.com"
-                  required
-                />
-              </div>
-            </div>
+      <div
+        data-show-if="src/data/site.json#enrollment.status==closed"
+        hidden={showRegistrationForm}
+      >
+        <h2 data-edit="src/data/contact.json#closedForm.heading">
+          {contactData.closedForm.heading}
+        </h2>
+        <p
+          class="contact-form-intro"
+          data-edit="src/data/contact.json#closedForm.intro.closed"
+        >
+          {closedFormIntro}
+        </p>
 
+        <form
+          class="contact-form"
+          action={"https://formsubmit.co/" + site.email.general}
+          method="post"
+        >
+          <input type="hidden" name="_subject" value="Website Contact" />
+
+          <div class="contact-form-row">
             <div class="contact-form-group">
-              <label for="message" class="contact-form-label">
-                Message
+              <label
+                for="name"
+                class="contact-form-label"
+                data-edit="src/data/contact.json#closedForm.fields.nameLabel"
+              >
+                {contactData.closedForm.fields.nameLabel}
               </label>
-              <textarea
-                id="message"
-                name="message"
-                rows={5}
-                placeholder="Let us know you're interested in registering for the 2027/28 school year, or ask us any questions..."
-              ></textarea>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder={contactData.closedForm.fields.namePlaceholder}
+                required
+              />
             </div>
-
-            <input
-              type="hidden"
-              name="_next"
-              value="https://escolaportuguesavancouver.ca/contact-thanks"
-            />
-
-            <div class="contact-form-actions">
-              <button type="submit" class="btn-primary">
-                Send Message
-              </button>
-              <p class="contact-form-note">* Required fields.</p>
+            <div class="contact-form-group">
+              <label
+                for="email"
+                class="contact-form-label"
+                data-edit="src/data/contact.json#closedForm.fields.emailLabel"
+              >
+                {contactData.closedForm.fields.emailLabel}
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder={contactData.closedForm.fields.emailPlaceholder}
+                required
+              />
             </div>
-          </form>
-        </Fragment>
-      )}
+          </div>
+
+          <div class="contact-form-group">
+            <label
+              for="message"
+              class="contact-form-label"
+              data-edit="src/data/contact.json#closedForm.fields.messageLabel"
+            >
+              {contactData.closedForm.fields.messageLabel}
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows={5}
+              placeholder={contactData.closedForm.fields.messagePlaceholder}
+            ></textarea>
+          </div>
+
+          <input
+            type="hidden"
+            name="_next"
+            value="https://escolaportuguesavancouver.ca/contact-thanks"
+          />
+
+          <div class="contact-form-actions">
+            <button
+              type="submit"
+              class="btn-primary"
+              data-edit="src/data/contact.json#closedForm.fields.submitButton"
+            >
+              {contactData.closedForm.fields.submitButton}
+            </button>
+            <p
+              class="contact-form-note"
+              data-edit="src/data/contact.json#closedForm.fields.requiredNote"
+            >
+              {contactData.closedForm.fields.requiredNote}
+            </p>
+          </div>
+        </form>
+      </div>
     </div>
   </section>
 </Layout>

@@ -1,28 +1,46 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import galleryData from "../data/gallery.json";
 
 const imageModules = import.meta.glob(
-  "../../public/assets/gallery/*.{jpeg,jpg}",
+  "../../public/assets/gallery/*.{jpeg,jpg,webp,png}",
   { eager: false }
 );
 
-const images = Object.keys(imageModules)
+const globPaths = Object.keys(imageModules)
   .sort()
   .map((k) => k.replace(/^.*\/public/, ""));
+const globSet = new Set(globPaths);
+const configuredOrder: string[] = Array.isArray((galleryData as any).images)
+  ? (galleryData as any).images
+  : [];
+
+const images = [
+  ...configuredOrder.filter((p) => globSet.has(p)),
+  ...globPaths.filter((p) => !configuredOrder.includes(p)),
+];
 ---
 
 <Layout
-  title="Gallery"
+  title={galleryData.title}
   css="gallery"
   navPage="gallery"
-  heroImage="/assets/images/contact-hero.jpeg"
+  heroImage={galleryData.heroImage}
+  titleEdit="src/data/gallery.json#title"
+  heroImageEdit="src/data/gallery.json#heroImage"
 >
   <section class="gallery-section">
     <div class="container">
-      <div class="gallery-grid">
+      <div class="gallery-grid" data-edit-collection="gallery">
         {
           images.map((src) => (
-            <a href={src} target="_blank" rel="noopener" class="gallery-item">
+            <a
+              href={src}
+              target="_blank"
+              rel="noopener"
+              class="gallery-item"
+              data-edit-item={`public${src}`}
+            >
               <img src={src} alt="" loading="lazy" />
             </a>
           ))

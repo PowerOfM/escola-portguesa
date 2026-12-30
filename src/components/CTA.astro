@@ -1,19 +1,63 @@
 ---
 import home from "../data/home.json";
-import { enrollment, enrollmentCopy } from "../utils/enrollment";
+import { enrollment, enrollmentCopyFor } from "../utils/enrollment";
 ---
 
 <section class="home-cta">
   <div class="home-cta-bg">
-    <img src="/assets/images/cta-bg2.jpeg" alt="" />
+    <img
+      src={home.cta.image}
+      alt=""
+      data-edit="src/data/home.json#cta.image"
+      data-edit-type="image"
+    />
   </div>
   <div class="home-cta-content">
-    <h2 set:html={home.cta.heading} />
-    <p>{enrollmentCopy(home.cta.body)}</p>
+    <h2
+      data-edit="src/data/home.json#cta.heading"
+      data-edit-type="html"
+      set:html={home.cta.heading}
+    />
+    <p
+      data-show-if="src/data/site.json#enrollment.status==open"
+      hidden={enrollment.status !== "open"}
+      data-edit="src/data/home.json#cta.body.open"
+    >
+      {enrollmentCopyFor("open", home.cta.body)}
+    </p>
+    <p
+      data-show-if="src/data/site.json#enrollment.status==waitlist"
+      hidden={enrollment.status !== "waitlist"}
+      data-edit="src/data/home.json#cta.body.waitlist"
+    >
+      {enrollmentCopyFor("waitlist", home.cta.body)}
+    </p>
+    <p
+      data-show-if="src/data/site.json#enrollment.status==closed"
+      hidden={enrollment.status !== "closed"}
+      data-edit="src/data/home.json#cta.body.closed"
+    >
+      {enrollmentCopyFor("closed", home.cta.body)}
+    </p>
     <a href="/contact" class="btn-primary">
-      {enrollment.status === "open" && "REGISTER NOW"}
-      {enrollment.status === "waitlist" && "JOIN WAITLIST"}
-      {enrollment.status === "closed" && "CONTACT US"}
+      <span
+        data-show-if="src/data/site.json#enrollment.status==open"
+        hidden={enrollment.status !== "open"}
+      >
+        REGISTER NOW
+      </span>
+      <span
+        data-show-if="src/data/site.json#enrollment.status==waitlist"
+        hidden={enrollment.status !== "waitlist"}
+      >
+        JOIN WAITLIST
+      </span>
+      <span
+        data-show-if="src/data/site.json#enrollment.status==closed"
+        hidden={enrollment.status !== "closed"}
+      >
+        CONTACT US
+      </span>
     </a>
   </div>
 </section>

@@ -1,0 +1,62 @@
+{
+  "title": "Contact & Registration",
+  "heroImage": "/assets/images/contact-hero.jpeg",
+  "infoHeading": "Get in Touch",
+  "cards": {
+    "addressHeading": "Address",
+    "emailsHeading": "Emails"
+  },
+  "emailLabels": {
+    "general": "General Inquiries",
+    "admin": "Administration",
+    "payments": "E-Transfer Payments"
+  },
+  "openForm": {
+    "heading": "Enrollment Inquiry Form",
+    "intro": "Fill out this form to start the enrollment process or ask questions about our programs.",
+    "waitlistNotice": "Please note that we are reaching capacity for the current school year, but you can still join our waitlist below. We'll reach out to confirm if a spot becomes available.",
+    "fields": {
+      "enrollmentTypeLabel": "Enrollment Type",
+      "newStudentOption": "New Student",
+      "returningStudentOption": "Returning Student",
+      "parentNameLabel": "Parent/Guardian Name *",
+      "parentNamePlaceholder": "Your full name",
+      "emailLabel": "Email Address *",
+      "emailPlaceholder": "your.email@example.com",
+      "studentSectionLegend": "Student Information",
+      "childNameLabel": "Child's Name",
+      "childNamePlaceholder": "Child's full name",
+      "childAgeLabel": "Child's Age",
+      "childAgePlaceholder": "Age",
+      "gradeLevelLabel": "Desired Grade Level",
+      "gradeLevelPlaceholder": "Please enter the desired grade or comprehension level",
+      "messageLabel": "Questions or Comments",
+      "messagePlaceholder": "Tell us about your child's Portuguese language experience, any questions you have, or special considerations...",
+      "submitWaitlistButton": "Join Waitlist",
+      "submitOpenButton": "Submit Enrollment Inquiry",
+      "requiredNote": "* Required fields."
+    }
+  },
+  "closedForm": {
+    "heading": "Contact Us",
+    "intro": {
+      "open": "",
+      "waitlist": "",
+      "closed": "Enrollment for the {currentYear} school year has now ended. Registration for the {nextYear} school year will open early next year. If you'd like to register your interest for next year, please send us a message below and we'll follow up once registration opens."
+    },
+    "fields": {
+      "nameLabel": "Name *",
+      "namePlaceholder": "Your full name",
+      "emailLabel": "Email Address *",
+      "emailPlaceholder": "your.email@example.com",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Let us know you're interested in registering for the 2027/28 school year, or ask us any questions...",
+      "submitButton": "Send Message",
+      "requiredNote": "* Required fields."
+    }
+  },
+  "thanks": {
+    "heading": "Thank you!",
+    "body": "We have received your message and will be in touch with you soon!"
+  }
+}

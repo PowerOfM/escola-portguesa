@@ -1,5 +1,6 @@
 {
   "hero": {
+    "image": "/assets/images/contact-hero.jpeg",
     "heading": "Olá!<br />Vamos aprender português!",
     "lead": "Nurturing Portuguese language and culture in young minds. Quality education for children in the heart of Vancouver.",
     "badge": "Serving Vancouver for 50+ Years",
@@ -10,19 +11,24 @@
     }
   },
   "school": {
+    "image": "/assets/images/our-school3.jpeg",
     "heading": "A Nossa Escola / Our School",
     "lead": "Founded by a group of passionate Portuguese immigrants, Escola Portuguesa Nossa Senhora de Fátima has been a cornerstone of cultural preservation in Vancouver's Portuguese community.",
-    "body": "For over four decades, we've been dedicated to providing high-quality Portuguese language education to children in the Greater Vancouver area. Our mission is to preserve and promote Portuguese language, culture, and heritage while fostering a love for learning in a supportive environment."
+    "body": "For over four decades, we've been dedicated to providing high-quality Portuguese language education to children in the Greater Vancouver area. Our mission is to preserve and promote Portuguese language, culture, and heritage while fostering a love for learning in a supportive environment.",
+    "buttonText": "LEARN MORE"
   },
   "curriculumSection": {
     "heading": "O Currículo / Our Curriculum",
     "intro": "We offer Portuguese language classes alignment with the Framework for the Portuguese Education Abroad: QuaREPE (Quadro de Referência para o Ensino de Português no Estrangeiro). We focus on oral comprehension, oral expression, reading and writing at the following levels:"
   },
   "teachersSection": {
+    "image": "/assets/images/our-teachers.jpeg",
     "heading": "As Professoras / Our Teachers",
-    "body": "Our dedicated team of experienced educators is passionate about Portuguese language and culture. Each teacher brings unique expertise and a commitment to student success."
+    "body": "Our dedicated team of experienced educators is passionate about Portuguese language and culture. Each teacher brings unique expertise and a commitment to student success.",
+    "buttonText": "MEET THE TEACHERS"
   },
   "cta": {
+    "image": "/assets/images/cta-bg2.jpeg",
     "heading": "Vem Connosco!<br />Ready to Begin Your Journey?",
     "body": {
       "open": "Join our vibrant community and give your child the gift of language and culture. Enrollment is now open for the {currentYear} school year!",

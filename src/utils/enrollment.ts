@@ -10,9 +10,19 @@ export interface EnrollmentCopy {
   closed: string;
 }
 
-export function enrollmentCopy(copy: EnrollmentCopy): string {
-  const text = copy[enrollment.status as EnrollmentStatus];
+export function formatEnrollmentYears(text: string): string {
   return text
     .replaceAll("{currentYear}", enrollment.currentYear)
     .replaceAll("{nextYear}", enrollment.nextYear);
+}
+
+export function enrollmentCopy(copy: EnrollmentCopy): string {
+  return formatEnrollmentYears(copy[enrollment.status as EnrollmentStatus]);
+}
+
+export function enrollmentCopyFor(
+  status: EnrollmentStatus,
+  copy: EnrollmentCopy
+): string {
+  return formatEnrollmentYears(copy[status]);
 }

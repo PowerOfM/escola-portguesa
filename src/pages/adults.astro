@@ -5,29 +5,47 @@ import site from "../data/site.json";
 ---
 
 <Layout
-  title="Adults Classes"
+  title={adults.title}
   css={["about", "curriculum", "contact"]}
-  heroImage="/assets/images/hero-bg2.jpeg"
+  heroImage={adults.heroImage}
   navPage="adults"
+  titleEdit="src/data/adults.json#title"
+  heroImageEdit="src/data/adults.json#heroImage"
 >
   <section class="two-column">
     <div class="container two-column-grid">
       <div class="two-column-image">
         <img
-          src="/assets/images/our-school.jpeg"
+          src={adults.intro.image}
           alt="Adults learning Portuguese"
+          data-edit="src/data/adults.json#intro.image"
+          data-edit-type="image"
         />
       </div>
       <div class="two-column-content">
-        <p class="lead" set:html={adults.intro.lead} />
-        {adults.intro.body.map((paragraph: string) => <p>{paragraph}</p>)}
+        <p
+          class="lead"
+          data-edit="src/data/adults.json#intro.lead"
+          data-edit-type="html"
+          set:html={adults.intro.lead}
+        />
+        {
+          adults.intro.body.map((paragraph: string, i: number) => (
+            <p data-edit={`src/data/adults.json#intro.body.${i}`}>
+              {paragraph}
+            </p>
+          ))
+        }
       </div>
     </div>
   </section>
 
   <section style="padding-bottom: 80px">
     <div class="container">
-      <h2 style="text-align: center; margin-bottom: 1.5rem;">
+      <h2
+        style="text-align: center; margin-bottom: 1.5rem;"
+        data-edit="src/data/adults.json#whatToExpect.heading"
+      >
         {adults.whatToExpect.heading}
       </h2>
       <div class="curriculum-features">
@@ -35,7 +53,9 @@ import site from "../data/site.json";
           adults.whatToExpect.cards.map((card, i) => (
             <div class="info-card">
               <div class="info-card-header">
-                <h3>{card.title}</h3>
+                <h3 data-edit={`src/data/adults.json#whatToExpect.cards.${i}.title`}>
+                  {card.title}
+                </h3>
                 <div class={`info-card-icon info-card-icon--${card.iconColor}`}>
                   {i === 0 && (
                     <svg
@@ -90,7 +110,9 @@ import site from "../data/site.json";
                   )}
                 </div>
               </div>
-              <p>{card.body}</p>
+              <p data-edit={`src/data/adults.json#whatToExpect.cards.${i}.body`}>
+                {card.body}
+              </p>
             </div>
           ))
         }
@@ -100,8 +122,12 @@ import site from "../data/site.json";
 
   <section class="contact-form-section section-tinted">
     <div class="container">
-      <h2>{adults.waitlist.heading}</h2>
-      <p class="contact-form-intro">{adults.waitlist.intro}</p>
+      <h2 data-edit="src/data/adults.json#waitlist.heading">
+        {adults.waitlist.heading}
+      </h2>
+      <p class="contact-form-intro" data-edit="src/data/adults.json#waitlist.intro">
+        {adults.waitlist.intro}
+      </p>
 
       <form
         class="contact-form"
@@ -111,9 +137,13 @@ import site from "../data/site.json";
         <input type="hidden" name="_subject" value="Adult Classes Interest" />
         <div class="contact-form-row">
           <div class="contact-form-group">
-            <label for="name" class="contact-form-label"
-              >{adults.waitlist.form.nameLabel}</label
+            <label
+              for="name"
+              class="contact-form-label"
+              data-edit="src/data/adults.json#waitlist.form.nameLabel"
             >
+              {adults.waitlist.form.nameLabel}
+            </label>
             <input
               type="text"
               id="name"
@@ -123,9 +153,13 @@ import site from "../data/site.json";
             />
           </div>
           <div class="contact-form-group">
-            <label for="email" class="contact-form-label"
-              >{adults.waitlist.form.emailLabel}</label
+            <label
+              for="email"
+              class="contact-form-label"
+              data-edit="src/data/adults.json#waitlist.form.emailLabel"
             >
+              {adults.waitlist.form.emailLabel}
+            </label>
             <input
               type="email"
               id="email"
@@ -137,9 +171,13 @@ import site from "../data/site.json";
         </div>
 
         <div class="contact-form-group">
-          <label for="message" class="contact-form-label"
-            >{adults.waitlist.form.messageLabel}</label
+          <label
+            for="message"
+            class="contact-form-label"
+            data-edit="src/data/adults.json#waitlist.form.messageLabel"
           >
+            {adults.waitlist.form.messageLabel}
+          </label>
           <textarea
             id="message"
             name="message"
@@ -154,10 +192,19 @@ import site from "../data/site.json";
         />
 
         <div class="contact-form-actions">
-          <button type="submit" class="btn-primary"
-            >{adults.waitlist.form.submitButton}</button
+          <button
+            type="submit"
+            class="btn-primary"
+            data-edit="src/data/adults.json#waitlist.form.submitButton"
           >
-          <p class="contact-form-note">{adults.waitlist.form.note}</p>
+            {adults.waitlist.form.submitButton}
+          </button>
+          <p
+            class="contact-form-note"
+            data-edit="src/data/adults.json#waitlist.form.note"
+          >
+            {adults.waitlist.form.note}
+          </p>
         </div>
       </form>
     </div>

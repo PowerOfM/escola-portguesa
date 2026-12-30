@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import CTA from "../components/CTA.astro";
 import home from "../data/home.json";
-import { enrollment, enrollmentCopy } from "../utils/enrollment";
+import { enrollment, enrollmentCopyFor } from "../utils/enrollment";
 
 const curriculumModules = import.meta.glob("../data/curriculum/*.md", {
   eager: true,
@@ -18,24 +18,71 @@ const curriculum = Object.entries(curriculumModules)
 <Layout title="Home" hideTitle={true} css="home">
   <section class="home-hero">
     <div class="home-hero-bg">
-      <img src="/assets/images/contact-hero.jpeg" alt="" />
+      <img
+        src={home.hero.image}
+        alt=""
+        data-edit="src/data/home.json#hero.image"
+        data-edit-type="image"
+      />
     </div>
     <div class="home-hero-content">
       <div class="home-hero-text">
-        <h1 set:html={home.hero.heading} />
-        <p class="home-hero-lead">{home.hero.lead}</p>
+        <h1
+          data-edit="src/data/home.json#hero.heading"
+          data-edit-type="html"
+          set:html={home.hero.heading}
+        />
+        <p class="home-hero-lead" data-edit="src/data/home.json#hero.lead">
+          {home.hero.lead}
+        </p>
         <div class="home-hero-badge">
-          <span>{home.hero.badge}</span>
+          <span data-edit="src/data/home.json#hero.badge">{home.hero.badge}</span>
         </div>
       </div>
       <div class="home-hero-cta">
         <a href="/contact" class="btn-primary">
-          {enrollment.status === "open" && "REGISTER NOW"}
-          {enrollment.status === "waitlist" && "JOIN WAITLIST"}
-          {enrollment.status === "closed" && "GET IN TOUCH"}
+          <span
+            data-show-if="src/data/site.json#enrollment.status==open"
+            hidden={enrollment.status !== "open"}
+          >
+            REGISTER NOW
+          </span>
+          <span
+            data-show-if="src/data/site.json#enrollment.status==waitlist"
+            hidden={enrollment.status !== "waitlist"}
+          >
+            JOIN WAITLIST
+          </span>
+          <span
+            data-show-if="src/data/site.json#enrollment.status==closed"
+            hidden={enrollment.status !== "closed"}
+          >
+            GET IN TOUCH
+          </span>
         </a>
-        <span class="home-hero-cta-tag">
-          {enrollmentCopy(home.hero.enrollmentTag)}
+        <span
+          class="home-hero-cta-tag"
+          data-show-if="src/data/site.json#enrollment.status==open"
+          hidden={enrollment.status !== "open"}
+          data-edit="src/data/home.json#hero.enrollmentTag.open"
+        >
+          {enrollmentCopyFor("open", home.hero.enrollmentTag)}
+        </span>
+        <span
+          class="home-hero-cta-tag"
+          data-show-if="src/data/site.json#enrollment.status==waitlist"
+          hidden={enrollment.status !== "waitlist"}
+          data-edit="src/data/home.json#hero.enrollmentTag.waitlist"
+        >
+          {enrollmentCopyFor("waitlist", home.hero.enrollmentTag)}
+        </span>
+        <span
+          class="home-hero-cta-tag"
+          data-show-if="src/data/site.json#enrollment.status==closed"
+          hidden={enrollment.status !== "closed"}
+          data-edit="src/data/home.json#hero.enrollmentTag.closed"
+        >
+          {enrollmentCopyFor("closed", home.hero.enrollmentTag)}
         </span>
       </div>
     </div>
@@ -44,14 +91,27 @@ const curriculum = Object.entries(curriculumModules)
   <section class="home-school">
     <div class="container home-school-grid">
       <div class="home-school-image">
-        <img src="/assets/images/our-school3.jpeg" alt="Our School" />
+        <img
+          src={home.school.image}
+          alt="Our School"
+          data-edit="src/data/home.json#school.image"
+          data-edit-type="image"
+        />
       </div>
       <div class="home-school-content">
-        <h2>{home.school.heading}</h2>
-        <p class="lead">{home.school.lead}</p>
-        <p>{home.school.body}</p>
-        <a href="/about" class="btn-outline">
-          LEARN MORE
+        <h2 data-edit="src/data/home.json#school.heading">
+          {home.school.heading}
+        </h2>
+        <p class="lead" data-edit="src/data/home.json#school.lead">
+          {home.school.lead}
+        </p>
+        <p data-edit="src/data/home.json#school.body">{home.school.body}</p>
+        <a
+          href="/about"
+          class="btn-outline"
+          data-edit="src/data/home.json#school.buttonText"
+        >
+          {home.school.buttonText}
         </a>
       </div>
     </div>
@@ -59,11 +119,22 @@ const curriculum = Object.entries(curriculumModules)
 
   <section class="home-curriculum section-dark">
     <div class="container">
-      <h2>{home.curriculumSection.heading}</h2>
-      <p class="home-curriculum-intro">{home.curriculumSection.intro}</p>
-      <div class="home-curriculum-pills">
+      <h2 data-edit="src/data/home.json#curriculumSection.heading">
+        {home.curriculumSection.heading}
+      </h2>
+      <p
+        class="home-curriculum-intro"
+        data-edit="src/data/home.json#curriculumSection.intro"
+      >
+        {home.curriculumSection.intro}
+      </p>
+      <div class="home-curriculum-pills" data-edit-collection="curriculum">
         {curriculum.map((level, index) => (
-          <a href={`/children#${level.slug}`} class={`pill pill-${index + 1}`}>
+          <a
+            href={`/children#${level.slug}`}
+            class={`pill pill-${index + 1}`}
+            data-edit={`src/data/curriculum/${level.slug}.md#frontmatter.title`}
+          >
             {level.title}
           </a>
         ))}
@@ -74,14 +145,29 @@ const curriculum = Object.entries(curriculumModules)
   <section class="home-teachers">
     <div class="container home-teachers-grid">
       <div class="home-teachers-content">
-        <h2 set:html={home.teachersSection.heading} />
-        <p>{home.teachersSection.body}</p>
-        <a href="/about#our-teachers" class="btn-outline">
-          MEET THE TEACHERS
+        <h2
+          data-edit="src/data/home.json#teachersSection.heading"
+          data-edit-type="html"
+          set:html={home.teachersSection.heading}
+        />
+        <p data-edit="src/data/home.json#teachersSection.body">
+          {home.teachersSection.body}
+        </p>
+        <a
+          href="/about#our-teachers"
+          class="btn-outline"
+          data-edit="src/data/home.json#teachersSection.buttonText"
+        >
+          {home.teachersSection.buttonText}
         </a>
       </div>
       <div class="home-teachers-image">
-        <img src="/assets/images/our-teachers.jpeg" alt="Our Teachers" />
+        <img
+          src={home.teachersSection.image}
+          alt="Our Teachers"
+          data-edit="src/data/home.json#teachersSection.image"
+          data-edit-type="image"
+        />
       </div>
     </div>
   </section>

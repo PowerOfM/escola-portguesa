@@ -2,27 +2,42 @@
 import Layout from "../layouts/Layout.astro";
 import about from "../data/about.json";
 
-const teacherModules = import.meta.glob("../data/teachers/*.json", {
+const teacherModules = import.meta.glob("../data/teachers/*.md", {
   eager: true,
 });
 const teachers = Object.entries(teacherModules)
   .sort(([a], [b]) => a.localeCompare(b))
-  .map(([_, mod]: [string, any]) => mod.default);
+  .map(([path, mod]: [string, any]) => ({
+    slug: path.split("/").pop()!.replace(".md", ""),
+    ...mod.frontmatter,
+    compiledContent: mod.compiledContent,
+  }));
 ---
 
 <Layout
-  title="Our School"
+  title={about.title}
   css="about"
-  heroImage="/assets/images/our-school.jpeg"
+  heroImage={about.heroImage}
   navPage="about"
+  titleEdit="src/data/about.json#title"
+  heroImageEdit="src/data/about.json#heroImage"
 >
   <section class="two-column">
     <div class="container two-column-grid">
       <div class="two-column-image">
-        <img src="/assets/images/our-school2.jpeg" alt="Escola Portuguesa" />
+        <img
+          src={about.introImage}
+          alt="Escola Portuguesa"
+          data-edit="src/data/about.json#introImage"
+          data-edit-type="image"
+        />
       </div>
       <div class="two-column-content">
-        {about.intro.map((paragraph: string) => <p>{paragraph}</p>)}
+        {
+          about.intro.map((paragraph: string, i: number) => (
+            <p data-edit={`src/data/about.json#intro.${i}`}>{paragraph}</p>
+          ))
+        }
       </div>
     </div>
   </section>
@@ -31,27 +46,42 @@ const teachers = Object.entries(teacherModules)
 
   <section class="about-teachers" id="our-teachers">
     <div class="container">
-      <h2>As Professoras / Our Teachers</h2>
+      <h2 data-edit="src/data/about.json#teachersHeading">
+        {about.teachersHeading}
+      </h2>
 
-      <div class="about-teachers-list">
+      <div class="about-teachers-list" data-edit-collection="teachers">
         {
           teachers.map((teacher: any) => (
             <article
               class="teacher-card"
               id={`teacher-${teacher.name.toLowerCase()}`}
+              data-edit-item={`src/data/teachers/${teacher.slug}.md`}
             >
               <div class="teacher-card-image">
                 {teacher.image ? (
-                  <img src={teacher.image} alt={teacher.name} />
+                  <img
+                    src={teacher.image}
+                    alt={teacher.name}
+                    data-edit={`src/data/teachers/${teacher.slug}.md#frontmatter.image`}
+                    data-edit-type="image"
+                  />
                 ) : (
                   <div class="teacher-card-image-placeholder" />
                 )}
               </div>
               <div class="teacher-card-text">
-                <h3>{teacher.name}</h3>
-                {teacher.bio.map((paragraph: string) => (
-                  <p>{paragraph}</p>
-                ))}
+                <h3
+                  data-edit={`src/data/teachers/${teacher.slug}.md#frontmatter.name`}
+                >
+                  {teacher.name}
+                </h3>
+                <div
+                  class="teacher-card-bio"
+                  data-edit={`src/data/teachers/${teacher.slug}.md#body`}
+                  data-edit-type="markdown"
+                  set:html={teacher.compiledContent()}
+                />
               </div>
             </article>
           ))
@@ -62,8 +92,16 @@ const teachers = Object.entries(teacherModules)
 
   <section class="about-volunteers section-tinted">
     <div class="container">
-      <h2>{about.volunteers.heading}</h2>
-      {about.volunteers.body.map((paragraph: string) => <p>{paragraph}</p>)}
+      <h2 data-edit="src/data/about.json#volunteers.heading">
+        {about.volunteers.heading}
+      </h2>
+      {
+        about.volunteers.body.map((paragraph: string, i: number) => (
+          <p data-edit={`src/data/about.json#volunteers.body.${i}`}>
+            {paragraph}
+          </p>
+        ))
+      }
     </div>
   </section>
 </Layout>

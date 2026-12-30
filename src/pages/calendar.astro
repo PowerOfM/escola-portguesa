@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import site from "../data/site.json";
 import saturdays from "../data/calendar.json";
+import calendarPage from "../data/calendar-page.json";
 
 const MONTHS = [
   "January",
@@ -18,12 +19,18 @@ const MONTHS = [
   "December",
 ];
 
-// Group saturdays by month, preserving order
+// Group saturdays by month, preserving order and original index
 const grouped: {
   label: string;
-  items: { day: number; school: boolean; note?: string; highlight: boolean }[];
+  items: {
+    index: number;
+    day: number;
+    school: boolean;
+    note?: string;
+    highlight: boolean;
+  }[];
 }[] = [];
-for (const s of saturdays) {
+saturdays.forEach((s, index) => {
   const d = new Date(s.date + "T12:00:00");
   const label = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
   let group = grouped.find((g) => g.label === label);
@@ -32,26 +39,31 @@ for (const s of saturdays) {
     grouped.push(group);
   }
   group.items.push({
+    index,
     day: d.getDate(),
     school: s.school,
     note: (s as any).note,
     highlight: (s as any).highlight ?? false,
   });
-}
+});
 ---
 
 <Layout
-  title="Calendar"
+  title={calendarPage.title}
   css="calendar"
-  heroImage="/assets/images/calendar-hero.jpg"
+  heroImage={calendarPage.heroImage}
   navPage="calendar"
+  titleEdit="src/data/calendar-page.json#title"
+  heroImageEdit="src/data/calendar-page.json#heroImage"
 >
   <section class="calendar-intro">
     <div class="container">
       <div class="calendar-meta">
         <div class="info-card">
           <div class="info-card-header">
-            <h3>School Year</h3>
+            <h3 data-edit="src/data/calendar-page.json#metaCards.schoolYearHeading">
+              {calendarPage.metaCards.schoolYearHeading}
+            </h3>
             <div class="info-card-icon info-card-icon--green">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -72,12 +84,20 @@ for (const s of saturdays) {
             </div>
           </div>
           <p>
-            {site.schoolYear.start} &ndash; {site.schoolYear.end}
+            <span data-edit="src/data/site.json#schoolYear.start">
+              {site.schoolYear.start}
+            </span>{" "}
+            &ndash;{" "}
+            <span data-edit="src/data/site.json#schoolYear.end">
+              {site.schoolYear.end}
+            </span>
           </p>
         </div>
         <div class="info-card">
           <div class="info-card-header">
-            <h3>Class Days</h3>
+            <h3 data-edit="src/data/calendar-page.json#metaCards.classDaysHeading">
+              {calendarPage.metaCards.classDaysHeading}
+            </h3>
             <div class="info-card-icon info-card-icon--blue">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -95,11 +115,13 @@ for (const s of saturdays) {
               </svg>
             </div>
           </div>
-          <p>{site.classDays}</p>
+          <p data-edit="src/data/site.json#classDays">{site.classDays}</p>
         </div>
         <div class="info-card">
           <div class="info-card-header">
-            <h3>Location</h3>
+            <h3 data-edit="src/data/calendar-page.json#metaCards.locationHeading">
+              {calendarPage.metaCards.locationHeading}
+            </h3>
             <div class="info-card-icon info-card-icon--yellow">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -118,7 +140,15 @@ for (const s of saturdays) {
             </div>
           </div>
           <p>
-            {site.address.street}, {site.address.city}, {site.address.province}
+            <span data-edit="src/data/site.json#address.street">
+              {site.address.street}
+            </span>,{" "}
+            <span data-edit="src/data/site.json#address.city">
+              {site.address.city}
+            </span>,{" "}
+            <span data-edit="src/data/site.json#address.province">
+              {site.address.province}
+            </span>
           </p>
         </div>
       </div>
@@ -127,9 +157,11 @@ for (const s of saturdays) {
 
   <section class="calendar-dates">
     <div class="container">
-      <h2>Horário das Aulas Infantis / Children's Class Schedule</h2>
+      <h2 data-edit="src/data/calendar-page.json#scheduleHeading">
+        {calendarPage.scheduleHeading}
+      </h2>
 
-      <div class="calendar-schedule">
+      <div class="calendar-schedule" data-edit-collection="calendar">
         {grouped.map((group) => (
           <div class="calendar-month-group">
             <h3 class="calendar-month-header">{group.label}</h3>
@@ -137,6 +169,7 @@ for (const s of saturdays) {
               {group.items.map((item) => (
                 <div
                   class={`calendar-item${item.school ? "" : " calendar-item--no-school"}${item.highlight ? " calendar-item--highlight" : ""}`}
+                  data-edit-item={`src/data/calendar.json#${item.index}`}
                 >
                   <div class="calendar-item-date">
                     <span class="calendar-item-day">{item.day}</span>
@@ -144,13 +177,30 @@ for (const s of saturdays) {
                   <div class="calendar-item-content">
                     {item.school ? (
                       item.note ? (
-                        <span class="calendar-item-note">{item.note}</span>
+                        <span
+                          class="calendar-item-note"
+                          data-edit={`src/data/calendar.json#${item.index}.note`}
+                        >
+                          {item.note}
+                        </span>
                       ) : (
                         <span class="calendar-item-regular">Class</span>
                       )
                     ) : (
                       <span class="calendar-item-no-school">
-                        No school{item.note ? ` — ${item.note}` : ""}
+                        No school
+                        {item.note ? (
+                          <>
+                            {" — "}
+                            <span
+                              data-edit={`src/data/calendar.json#${item.index}.note`}
+                            >
+                              {item.note}
+                            </span>
+                          </>
+                        ) : (
+                          ""
+                        )}
                       </span>
                     )}
                   </div>
@@ -165,18 +215,16 @@ for (const s of saturdays) {
 
   <section class="calendar-fundraiser section-tinted">
     <div class="container">
-      <h2>Dinner &amp; Dance Fundraiser</h2>
-      <p>
-        Our school&rsquo;s Dinner and Dance fundraiser takes place twice a year,
-        in the Fall and in the Spring. During these events, tickets are sold to
-        parents and friends who wish to attend.
-      </p>
-      <p>
-        Parents who would like to organize fundraising events to support our
-        school are always welcome to do so. Funds raised are used to support
-        school programs, purchase learning materials, organize cultural
-        activities, and improve school resources for the students.
-      </p>
+      <h2 data-edit="src/data/calendar-page.json#fundraiser.heading">
+        {calendarPage.fundraiser.heading}
+      </h2>
+      {
+        calendarPage.fundraiser.body.map((paragraph, i) => (
+          <p data-edit={`src/data/calendar-page.json#fundraiser.body.${i}`}>
+            {paragraph}
+          </p>
+        ))
+      }
     </div>
   </section>
 </Layout>

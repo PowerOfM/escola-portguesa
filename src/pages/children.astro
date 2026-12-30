@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import CTA from "../components/CTA.astro";
 import site from "../data/site.json";
+import childrenData from "../data/children.json";
 
 const curriculumModules = import.meta.glob("../data/curriculum/*.md", {
   eager: true,
@@ -16,23 +17,36 @@ const curriculum = Object.entries(curriculumModules)
 ---
 
 <Layout
-  title="Children's Classes"
+  title={childrenData.title}
   css="curriculum"
-  heroImage="/assets/images/curriculum-hero.jpeg"
+  heroImage={childrenData.heroImage}
   navPage="children"
+  titleEdit="src/data/children.json#title"
+  heroImageEdit="src/data/children.json#heroImage"
 >
-  <section class="curriculum-levels">
+  <section class="curriculum-levels" data-edit-collection="curriculum">
     {
       curriculum.map((level, i) => (
         <>
-          <div class="container curriculum-detail" id={level.slug}>
+          <div
+            class="container curriculum-detail"
+            id={level.slug}
+            data-edit-item={`src/data/curriculum/${level.slug}.md`}
+          >
             <div class="curriculum-detail-header">
               <div>
-                <h2>{level.title}</h2>
+                <h2
+                  data-edit={`src/data/curriculum/${level.slug}.md#frontmatter.title`}
+                >
+                  {level.title}
+                </h2>
                 {level.teacher && (
                   <p class="curriculum-teacher">
                     Professora:{" "}
-                    <a href={`/about#teacher-${level.teacher.toLowerCase()}`}>
+                    <a
+                      href={`/about#teacher-${level.teacher.toLowerCase()}`}
+                      data-edit={`src/data/curriculum/${level.slug}.md#frontmatter.teacher`}
+                    >
                       {level.teacher}
                     </a>
                   </p>
@@ -41,12 +55,14 @@ const curriculum = Object.entries(curriculumModules)
             </div>
             <div
               class="curriculum-detail-body"
+              data-edit={`src/data/curriculum/${level.slug}.md#body`}
+              data-edit-type="markdown"
               set:html={level.compiledContent()}
             />
           </div>
           <div
             class="curriculum-separator"
-            style={`background-image: url('/assets/separators/bluetile${i + 1}.webp')`}
+            style={`background-image: url('/assets/separators/bluetile${(i % 6) + 1}.webp')`}
           />
         </>
       ))
@@ -56,35 +72,20 @@ const curriculum = Object.entries(curriculumModules)
   <section class="curriculum-intro">
     <div class="container">
       <div class="curriculum-features">
-        <div class="info-card">
-          <div class="info-card-header">
-            <h3>Proficiency Certification</h3>
-          </div>
-          <p>
-            The Camões Institute (Embassy of Portugal) in Canada uses QuaREPE to
-            align language proficiency levels with competence blocks, enabling
-            certification of proficiency in Portuguese.
-          </p>
-        </div>
-        <div class="info-card">
-          <div class="info-card-header">
-            <h3>Heritage Language Teaching</h3>
-          </div>
-          <p>
-            QuaREPE serves as a reference for teaching Portuguese to heritage
-            learners in Canadian cities, aiding in curriculum development.
-          </p>
-        </div>
-        <div class="info-card">
-          <div class="info-card-header">
-            <h3>Framework Alignment</h3>
-          </div>
-          <p>
-            While sometimes linked with the Common European Framework of
-            Reference for Languages (CEFR), QuaREPE is specifically focused on
-            the teaching of Portuguese abroad.
-          </p>
-        </div>
+        {
+          childrenData.features.map((feature, i) => (
+            <div class="info-card">
+              <div class="info-card-header">
+                <h3 data-edit={`src/data/children.json#features.${i}.title`}>
+                  {feature.title}
+                </h3>
+              </div>
+              <p data-edit={`src/data/children.json#features.${i}.body`}>
+                {feature.body}
+              </p>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>
@@ -93,62 +94,117 @@ const curriculum = Object.entries(curriculumModules)
     <div class="container curriculum-fees-grid">
       <div class="curriculum-fees-image">
         <img
-          src="/assets/images/fees-classroom.jpeg"
+          src={childrenData.fees.image}
           alt="Students in classroom"
+          data-edit="src/data/children.json#fees.image"
+          data-edit-type="image"
         />
       </div>
       <div class="curriculum-fees-content">
-        <h2>School Fees</h2>
+        <h2 data-edit="src/data/children.json#fees.heading">
+          {childrenData.fees.heading}
+        </h2>
 
         <div class="fees-pricing-cards">
-          <div class="fees-pricing-card">
-            <span class="fees-pricing-label">1 Child</span>
-            <div class="fees-pricing-amount">$500</div>
-            <span class="fees-pricing-period">per year</span>
-          </div>
-          <div class="fees-pricing-card fees-pricing-card--featured">
-            <span class="fees-pricing-label">2 Siblings</span>
-            <div class="fees-pricing-amount">$850</div>
-            <span class="fees-pricing-period">per year</span>
-          </div>
-          <div class="fees-pricing-card">
-            <span class="fees-pricing-label">3 Siblings</span>
-            <div class="fees-pricing-amount">$1,000</div>
-            <span class="fees-pricing-period">per year</span>
-          </div>
+          {
+            childrenData.fees.tiers.map((tier, i) => (
+              <div
+                class={`fees-pricing-card${tier.featured ? " fees-pricing-card--featured" : ""}`}
+              >
+                <span
+                  class="fees-pricing-label"
+                  data-edit={`src/data/children.json#fees.tiers.${i}.label`}
+                >
+                  {tier.label}
+                </span>
+                <div
+                  class="fees-pricing-amount"
+                  data-edit={`src/data/children.json#fees.tiers.${i}.amount`}
+                >
+                  {tier.amount}
+                </div>
+                <span
+                  class="fees-pricing-period"
+                  data-edit={`src/data/children.json#fees.tiers.${i}.period`}
+                >
+                  {tier.period}
+                </span>
+              </div>
+            ))
+          }
         </div>
 
         <div class="curriculum-fees-payment">
-          <p>
-            Families may choose to pay tuition in one full payment or in two
-            installments.
+          <p data-edit="src/data/children.json#fees.paymentIntro">
+            {childrenData.fees.paymentIntro}
           </p>
           <div class="fees-payment-option">
-            <h4>1. One Full Payment</h4>
+            <h4 data-edit="src/data/children.json#fees.fullPayment.heading">
+              {childrenData.fees.fullPayment.heading}
+            </h4>
             <ul class="fees-payment-list">
               <li>
-                <strong>E-transfer</strong> &ndash; due November 30 to {
-                  site.email.payments
-                }
+                <strong>E-transfer</strong> &ndash;{" "}
+                <span
+                  data-edit="src/data/children.json#fees.fullPayment.eTransferDue"
+                >
+                  {childrenData.fees.fullPayment.eTransferDue}
+                </span>{" "}
+                to{" "}
+                <span data-edit="src/data/site.json#email.payments">
+                  {site.email.payments}
+                </span>
               </li>
-              <li><strong>Cheque</strong> &ndash; due November 30</li>
-              <li><strong>Cash</strong> &ndash; due November 30</li>
+              <li>
+                <strong>Cheque</strong> &ndash;{" "}
+                <span
+                  data-edit="src/data/children.json#fees.fullPayment.chequeDue"
+                >
+                  {childrenData.fees.fullPayment.chequeDue}
+                </span>
+              </li>
+              <li>
+                <strong>Cash</strong> &ndash;{" "}
+                <span
+                  data-edit="src/data/children.json#fees.fullPayment.cashDue"
+                >
+                  {childrenData.fees.fullPayment.cashDue}
+                </span>
+              </li>
             </ul>
           </div>
           <div class="fees-payment-option">
-            <h4>2. Two Installments</h4>
+            <h4 data-edit="src/data/children.json#fees.installments.heading">
+              {childrenData.fees.installments.heading}
+            </h4>
             <ul class="fees-payment-list">
               <li>
-                <strong>E-transfer</strong> &ndash; 1st installment due November 30
-                / 2nd installment due January 31 to {site.email.payments}
+                <strong>E-transfer</strong> &ndash;{" "}
+                <span
+                  data-edit="src/data/children.json#fees.installments.eTransferDue"
+                >
+                  {childrenData.fees.installments.eTransferDue}
+                </span>{" "}
+                to{" "}
+                <span data-edit="src/data/site.json#email.payments">
+                  {site.email.payments}
+                </span>
               </li>
               <li>
-                <strong>Post-dated cheques</strong> &ndash; 1st dated November 30
-                / 2nd dated January 31
+                <strong>Post-dated cheques</strong> &ndash;{" "}
+                <span
+                  data-edit="src/data/children.json#fees.installments.chequeDue"
+                >
+                  {childrenData.fees.installments.chequeDue}
+                </span>
               </li>
               <li>
-                <strong>Cash</strong> &ndash; 1st due November 30 / 2nd due January
-                31
+                <strong>Cash</strong> &ndash;{" "}
+                <span
+                  data-edit="src/data/children.json#fees.installments.cashDue"
+                >
+                  {childrenData.fees.installments.cashDue}
+                </span>
               </li>
             </ul>
           </div>

@@ -8,9 +8,9 @@ import site from "../data/site.json";
       <div class="footer-brand">
         <div class="footer-logo">
           <img src="/assets/logo-rooster.png" alt="Escola Portuguesa Logo" />
-          <span>{site.name}</span>
+          <span data-edit="src/data/site.json#name">{site.name}</span>
         </div>
-        <p>{site.tagline}</p>
+        <p data-edit="src/data/site.json#tagline">{site.tagline}</p>
       </div>
 
       <div class="footer-links">
@@ -44,7 +44,12 @@ import site from "../data/site.json";
                 <rect width="20" height="16" x="2" y="4" rx="2"></rect>
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
               </svg>
-              <a href={`mailto:${site.email.general}`}>{site.email.general}</a>
+              <a
+                href={`mailto:${site.email.general}`}
+                data-edit="src/data/site.json#email.general"
+              >
+                {site.email.general}
+              </a>
             </div>
           </div>
         </div>
@@ -53,7 +58,7 @@ import site from "../data/site.json";
 
     <div class="footer-bottom">
       <p>
-        &copy; 2026 {site.name}. All rights reserved. <a
+        &copy; 2026 <span data-edit="src/data/site.json#name">{site.name}</span>. All rights reserved. <a
           href="https://mowlavi.ca"
           target="_blank">Website designed by Mesbah Mowlavi</a
         >.

@@ -1,18 +1,24 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import site from "../data/site.json";
+import contactData from "../data/contact.json";
 ---
 
 <Layout
-  title="Contact & Registration"
+  title={contactData.title}
   css="contact"
-  heroImage="/assets/images/contact-hero.jpeg"
+  heroImage={contactData.heroImage}
   navPage="contact"
+  titleEdit="src/data/contact.json#title"
+  heroImageEdit="src/data/contact.json#heroImage"
 >
   <section class="contact-info">
     <div class="container">
-      <h2>Thank you!</h2>
-      <p>We have received your message and will be in touch with you soon!</p>
+      <h2 data-edit="src/data/contact.json#thanks.heading">
+        {contactData.thanks.heading}
+      </h2>
+      <p data-edit="src/data/contact.json#thanks.body">
+        {contactData.thanks.body}
+      </p>
     </div>
   </section>
 </Layout>
