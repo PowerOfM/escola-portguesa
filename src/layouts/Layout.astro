@@ -12,6 +12,7 @@ interface Props {
   navPage?: string;
   titleEdit?: string;
   heroImageEdit?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -23,6 +24,7 @@ const {
   navPage,
   titleEdit,
   heroImageEdit,
+  noindex = false,
 } = Astro.props;
 const cssFiles = css ? (Array.isArray(css) ? css : [css]) : [];
 
@@ -42,6 +44,7 @@ const ogImage = new URL(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
     <link rel="canonical" href={canonicalURL} />
     <link
       rel="icon"
@@ -106,8 +109,9 @@ const ogImage = new URL(
           }
         } catch (e) {}
         if (allowed.indexOf(parentOrigin) !== -1) {
+          document.documentElement.classList.add("web-studio-mode");
           var cfg = document.createElement("script");
-          cfg.src = "/assets/js/web-editor-site.js";
+          cfg.src = "/assets/js/web-studio-site.js";
           cfg.async = false;
           document.head.appendChild(cfg);
           var s = document.createElement("script");

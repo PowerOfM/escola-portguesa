@@ -1,10 +1,74 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Lightbox from "../components/Lightbox.astro";
 import galleryData from "../data/gallery.json";
+
+const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+const MONTHS_LONG = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const eventModules = import.meta.glob("../data/events/*.md", { eager: true });
+
+const events = Object.entries(eventModules)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, mod]: [string, any]) => {
+    const slug = path.split("/").pop()!.replace(".md", "");
+    const fm = mod.frontmatter ?? {};
+    return {
+      slug,
+      filePath: `src/data/events/${slug}.md`,
+      title: fm.title ?? slug,
+      draft: Boolean(fm.draft),
+      date: fm.date ?? "",
+      image: fm.image ?? "",
+      excerpt: fm.excerpt ?? "",
+      photos: Array.isArray(fm.photos) ? fm.photos : [],
+    };
+  });
+
+const publishedCount = events.filter((e) => !e.draft).length;
+const hasPublishedEvents = publishedCount > 0;
+
+const formatDate = (iso: string) => {
+  if (!iso) return { day: "", month: "", long: "" };
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return { day: "", month: "", long: iso };
+  return {
+    day: String(d.getDate()),
+    month: MONTHS_SHORT[d.getMonth()],
+    long: `${MONTHS_LONG[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
+  };
+};
 
 const imageModules = import.meta.glob(
   "../../public/assets/gallery/*.{jpeg,jpg,webp,png}",
-  { eager: false }
+  { eager: false },
 );
 
 const globPaths = Object.keys(imageModules)
@@ -29,9 +93,145 @@ const images = [
   titleEdit="src/data/gallery.json#title"
   heroImageEdit="src/data/gallery.json#heroImage"
 >
-  <section class="gallery-section">
+  {
+    events.length > 0 ? (
+      <section
+        class="gallery-events"
+        data-has-published-events={hasPublishedEvents ? "true" : "false"}
+      >
+        <div class="container">
+          <div class="gallery-section-header">
+            <h2 data-edit="src/data/gallery.json#eventsHeading">
+              {galleryData.eventsHeading}
+            </h2>
+            <p data-edit="src/data/gallery.json#eventsIntro">
+              {galleryData.eventsIntro}
+            </p>
+          </div>
+
+          <div
+            class="events-grid"
+            data-edit-collection="events"
+            data-published-count={String(publishedCount)}
+            data-total-count={String(events.length)}
+          >
+            {events.map((event) => {
+              const date = formatDate(event.date);
+              const photoCount = event.photos.length;
+              return (
+                <article
+                  class={`event-card${event.draft ? " event-card--draft" : ""}`}
+                  data-edit-item={event.filePath}
+                  data-event-draft={event.draft ? "true" : undefined}
+                >
+                  <a
+                    href={`/gallery/${event.slug}/`}
+                    class="event-card-image"
+                    aria-label={event.title}
+                  >
+                    {event.image ? (
+                      <img
+                        src={event.image}
+                        alt={event.title}
+                        loading="lazy"
+                        data-edit={`${event.filePath}#frontmatter.image`}
+                        data-edit-type="image"
+                      />
+                    ) : null}
+                    {event.date ? (
+                      <span class="event-card-date">
+                        <span class="event-date-day">{date.day}</span>
+                        <span class="event-date-month">{date.month}</span>
+                      </span>
+                    ) : null}
+                    {event.draft ? (
+                      <span class="event-draft-badge">
+                        Draft — hidden from public
+                      </span>
+                    ) : null}
+                    {photoCount > 0 ? (
+                      <span class="event-card-photos-badge">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                          <circle cx="12" cy="13" r="3" />
+                        </svg>
+                        <span>
+                          {photoCount} {photoCount === 1 ? "photo" : "photos"}
+                        </span>
+                      </span>
+                    ) : null}
+                  </a>
+
+                  <div class="event-card-body">
+                    {date.long ? (
+                      <span
+                        class="event-card-eyebrow"
+                        data-edit={`${event.filePath}#frontmatter.date`}
+                      >
+                        {date.long}
+                      </span>
+                    ) : null}
+                    <h3 data-edit={`${event.filePath}#frontmatter.title`}>
+                      <a href={`/gallery/${event.slug}/`}>{event.title}</a>
+                    </h3>
+                    <p
+                      class="event-card-excerpt"
+                      data-edit={`${event.filePath}#frontmatter.excerpt`}
+                    >
+                      {event.excerpt}
+                    </p>
+                    <a
+                      href={`/gallery/${event.slug}/`}
+                      class="event-card-link"
+                      data-edit="src/data/gallery.json#readMoreLabel"
+                    >
+                      {galleryData.readMoreLabel}
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    ) : null
+  }
+
+  <section
+    class="gallery-section"
+    data-has-published-events={hasPublishedEvents ? "true" : "false"}
+    data-has-any-events={events.length > 0 ? "true" : "false"}
+  >
     <div class="container">
-      <div class="gallery-grid" data-edit-collection="gallery">
+      {
+        events.length > 0 ? (
+          <div class="gallery-section-header gallery-general-header">
+            <h2 data-edit="src/data/gallery.json#generalHeading">
+              {galleryData.generalHeading}
+            </h2>
+            <p data-edit="src/data/gallery.json#generalIntro">
+              {galleryData.generalIntro}
+            </p>
+          </div>
+        ) : null
+      }
+
+      <div
+        class="gallery-grid"
+        data-edit-collection="gallery"
+        data-lightbox-gallery="general"
+      >
         {
           images.map((src) => (
             <a
@@ -40,6 +240,7 @@ const images = [
               rel="noopener"
               class="gallery-item"
               data-edit-item={`public${src}`}
+              data-lightbox-src={src}
             >
               <img src={src} alt="" loading="lazy" />
             </a>
@@ -48,4 +249,6 @@ const images = [
       </div>
     </div>
   </section>
+
+  <Lightbox />
 </Layout>

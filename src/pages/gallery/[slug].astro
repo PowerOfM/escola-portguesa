@@ -1,0 +1,195 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import CTA from "../../components/CTA.astro";
+import Lightbox from "../../components/Lightbox.astro";
+import galleryData from "../../data/gallery.json";
+
+const MONTHS_LONG = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+// NOTE: Astro hoists `getStaticPaths()` out of the component scope, so it can
+// only use imports and values declared inside its own body.
+export function getStaticPaths() {
+  const eventModules = import.meta.glob("../../data/events/*.md", {
+    eager: true,
+  });
+
+  const events = Object.entries(eventModules)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([path, mod]: [string, any]) => {
+      const slug = path.split("/").pop()!.replace(".md", "");
+      const fm = mod.frontmatter ?? {};
+      return {
+        slug,
+        filePath: `src/data/events/${slug}.md`,
+        title: fm.title ?? slug,
+        draft: Boolean(fm.draft),
+        date: fm.date ?? "",
+        image: fm.image ?? "",
+        excerpt: fm.excerpt ?? "",
+        photos: Array.isArray(fm.photos) ? fm.photos : [],
+        compiledContent: mod.compiledContent,
+      };
+    });
+
+  return events.map((event) => ({
+    params: { slug: event.slug },
+    props: { event },
+  }));
+}
+
+const { event } = Astro.props as any;
+
+const formatLongDate = (iso: string) => {
+  if (!iso) return "";
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${MONTHS_LONG[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+};
+
+const dateLabel = formatLongDate(event.date);
+const photos: string[] = event.photos ?? [];
+---
+
+<Layout
+  title={event.title}
+  description={event.excerpt || galleryData.eventsIntro}
+  css="gallery"
+  navPage="gallery"
+  heroImage={event.image}
+  titleEdit={`${event.filePath}#frontmatter.title`}
+  heroImageEdit={`${event.filePath}#frontmatter.image`}
+  noindex={event.draft}
+>
+  {
+    event.draft ? (
+      <section class="event-draft-unavailable">
+        <div class="container">
+          <div class="event-draft-unavailable-inner">
+            <h2>This event isn&rsquo;t published yet</h2>
+            <p>
+              Check back soon, or browse our photo gallery and community
+              highlights.
+            </p>
+            <a href="/gallery/" class="btn-outline">
+              {galleryData.backLabel}
+            </a>
+          </div>
+        </div>
+      </section>
+    ) : null
+  }
+
+  <article
+    class="event-single"
+    data-event-draft={event.draft ? "true" : undefined}
+  >
+    <div class="container">
+      <div class="event-single-inner">
+        {
+          event.draft ? (
+            <div class="event-draft-banner">
+              <strong>Draft preview</strong> — This event is hidden on the
+              public website. Uncheck <em>Draft</em> in Web Studio when you are
+              ready to publish it.
+            </div>
+          ) : null
+        }
+
+        <a
+          href="/gallery/"
+          class="event-back"
+          data-edit="src/data/gallery.json#backLabel"
+        >
+          {galleryData.backLabel}
+        </a>
+
+        {
+          dateLabel || photos.length > 0 ? (
+            <div class="event-meta">
+              {dateLabel ? (
+                <span
+                  class="event-meta-date"
+                  data-edit={`${event.filePath}#frontmatter.date`}
+                >
+                  {dateLabel}
+                </span>
+              ) : null}
+              {dateLabel && photos.length > 0 ? (
+                <span class="event-meta-dot" aria-hidden="true" />
+              ) : null}
+              {photos.length > 0 ? (
+                <a href="#event-photos" class="event-meta-photos">
+                  {photos.length} {photos.length === 1 ? "photo" : "photos"}
+                </a>
+              ) : null}
+            </div>
+          ) : null
+        }
+
+        <div
+          class="event-body"
+          data-edit={`${event.filePath}#body`}
+          data-edit-type="markdown"
+          set:html={event.compiledContent()}
+        />
+      </div>
+    </div>
+  </article>
+
+  {
+    photos.length > 0 ? (
+      <section
+        class="event-photos-section section-tinted"
+        id="event-photos"
+        data-event-draft={event.draft ? "true" : undefined}
+      >
+        <div class="container">
+          <div class="gallery-section-header">
+            <h2 data-edit="src/data/gallery.json#eventPhotosHeading">
+              {galleryData.eventPhotosHeading}
+            </h2>
+          </div>
+          <div
+            class="gallery-grid event-photos-grid"
+            data-lightbox-gallery="event"
+          >
+            {photos.map((src, i) => (
+              <a
+                href={src}
+                target="_blank"
+                rel="noopener"
+                class="gallery-item"
+                data-edit={`${event.filePath}#frontmatter.photos.${i}`}
+                data-edit-type="image"
+                data-lightbox-src={src}
+                data-lightbox-alt={`${event.title} — photo ${i + 1}`}
+              >
+                <img
+                  src={src}
+                  alt={`${event.title} — photo ${i + 1}`}
+                  loading="lazy"
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ) : null
+  }
+
+  <CTA />
+  <Lightbox />
+</Layout>

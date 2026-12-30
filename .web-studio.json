@@ -6,7 +6,7 @@
     { "label": "Home", "path": "/", "dataFiles": ["src/data/home.json", "src/data/site.json"] },
     { "label": "Children's Classes & Fees", "path": "/children", "dataFiles": ["src/data/children.json", "src/data/site.json"] },
     { "label": "Adults Classes", "path": "/adults", "dataFiles": ["src/data/adults.json"] },
-    { "label": "Photo Gallery", "path": "/gallery", "dataFiles": ["src/data/gallery.json"] },
+    { "label": "Events & Gallery", "path": "/gallery", "dataFiles": ["src/data/gallery.json"] },
     { "label": "Our School (About)", "path": "/about", "dataFiles": ["src/data/about.json"] },
     { "label": "Calendar", "path": "/calendar", "dataFiles": ["src/data/calendar-page.json", "src/data/calendar.json", "src/data/site.json"] },
     { "label": "Contact & Registration", "path": "/contact", "dataFiles": ["src/data/contact.json", "src/data/site.json"] }
@@ -99,10 +99,30 @@
       ]
     },
     {
-      "id": "gallery",
-      "label": "Photo Gallery",
+      "id": "events",
+      "label": "Events & Photo Albums",
       "pagePath": "/gallery",
-      "sortDescription": "Drag and drop thumbnails to reorder photos (order saved in src/data/gallery.json)",
+      "sortDescription": "Drag and drop items by their grip handle (⋮⋮) to reorder. Each event gets its own page at /gallery/<file-name>/",
+      "type": "directory-markdown",
+      "directory": "src/data/events",
+      "extension": ".md",
+      "orderedByPrefix": true,
+      "titleField": "title",
+      "fields": [
+        { "name": "title", "label": "Event Title", "type": "text", "required": true },
+        { "name": "draft", "label": "Draft (hide from public website)", "type": "boolean" },
+        { "name": "date", "label": "Event Date (YYYY-MM-DD)", "type": "date" },
+        { "name": "image", "label": "Cover Photo", "type": "image" },
+        { "name": "excerpt", "label": "Short Summary (shown on the Gallery page)", "type": "textarea" },
+        { "name": "photos", "label": "Event Photo Album (optional, multiple images)", "type": "image-list" },
+        { "name": "body", "label": "Event Story (Markdown)", "type": "markdown" }
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "General Photo Gallery",
+      "pagePath": "/gallery",
+      "sortDescription": "Drag and drop thumbnails to reorder general school photos (order saved in src/data/gallery.json)",
       "type": "media-folder",
       "directory": "public/assets/gallery",
       "file": "src/data/gallery.json"
@@ -122,7 +142,7 @@
       "src/components/",
       "src/layouts/",
       "public/assets/",
-      ".web-editor.json"
+      ".web-studio.json"
     ],
     "protectedPaths": [
       "package.json",
@@ -131,5 +151,5 @@
       ".github/"
     ]
   },
-  "aiContext": "This is an Astro 5 static website for Escola Portuguesa Nossa Senhora de Fátima (a Portuguese language school in Vancouver, BC). Design tokens live in public/assets/css/main.css (--primary: #143221 dark green, Prata serif headings, Inter body, Crimson Pro nav). Keep copy warm, community-oriented, and preserve bilingual Portuguese/English headings where used. Whenever adding new content fields, pages, or collections, wire data-edit='src/data/...#...' attributes onto HTML elements and register any new pages or collections in .web-editor.json so clients can edit them visually."
+  "aiContext": "This is an Astro 5 static website for Escola Portuguesa Nossa Senhora de Fátima (a Portuguese language school in Vancouver, BC). Design tokens live in public/assets/css/main.css (--primary: #143221 dark green, Prata serif headings, Inter body, Crimson Pro nav). Keep copy warm, community-oriented, and preserve bilingual Portuguese/English headings where used. Whenever adding new content fields, pages, or collections, wire data-edit='src/data/...#...' attributes onto HTML elements and register any new pages or collections in .web-studio.json so clients can edit them visually."
 }

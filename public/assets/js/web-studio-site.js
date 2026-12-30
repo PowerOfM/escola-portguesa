@@ -2,12 +2,13 @@
  * Escola Portuguesa — Site-Specific Collection Renderers for Web Studio Bridge
  * Loaded only inside an authorized Web Studio iframe alongside /bridge.js.
  */
-window.__WEB_EDITOR_SITE__ = {
+window.__WEB_STUDIO_SITE__ = {
   collectionLabels: {
     teachers: "Teachers List",
     curriculum: "Curriculum Levels",
     calendar: "Saturday Schedule",
-    gallery: "Photo Gallery",
+    gallery: "General Photo Gallery",
+    events: "Events & Photo Albums",
   },
   collectionRenderers: {
     teachers(items, { escapeHtml, activeEditEl }) {
@@ -102,6 +103,120 @@ window.__WEB_EDITOR_SITE__ = {
       }
 
       return applied;
+    },
+
+    events(items, { escapeHtml, activeEditEl }) {
+      const grid = document.querySelector(
+        '.events-grid[data-edit-collection="events"]'
+      );
+      if (!grid || (activeEditEl && grid.contains(activeEditEl))) {
+        return false;
+      }
+
+      const MONTHS_SHORT = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
+
+      const MONTHS_LONG = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+
+      const formatDate = (iso) => {
+        if (!iso) return { day: "", month: "", long: "" };
+        const d = new Date(`${iso}T12:00:00`);
+        if (isNaN(d.getTime())) return { day: "", month: "", long: iso };
+        return {
+          day: String(d.getDate()),
+          month: MONTHS_SHORT[d.getMonth()],
+          long: `${MONTHS_LONG[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
+        };
+      };
+
+      const publishedCount = items.filter((ev) => !ev.draft).length;
+      const hasPublished = publishedCount > 0 ? "true" : "false";
+      const hasAny = items.length > 0 ? "true" : "false";
+
+      grid.setAttribute("data-published-count", String(publishedCount));
+      grid.setAttribute("data-total-count", String(items.length));
+
+      const eventsSection = grid.closest(".gallery-events");
+      if (eventsSection) {
+        eventsSection.setAttribute("data-has-published-events", hasPublished);
+      }
+      const gallerySection = document.querySelector(".gallery-section");
+      if (gallerySection) {
+        gallerySection.setAttribute("data-has-published-events", hasPublished);
+        gallerySection.setAttribute("data-has-any-events", hasAny);
+      }
+
+      const readMoreLabel =
+        grid.querySelector(".event-card-link")?.textContent?.trim() ||
+        "View event & photos";
+
+      grid.innerHTML = items
+        .map((ev) => {
+          const slug = String(ev.slug || "").replace(/\.md$/, "");
+          const filePath = ev.filePath || `src/data/events/${slug}.md`;
+          const date = formatDate(ev.date);
+          const isDraft = Boolean(ev.draft);
+          const photoCount = Array.isArray(ev.photos) ? ev.photos.length : 0;
+          const imgHtml = ev.previewImage
+            ? `<img src="${escapeHtml(ev.previewImage)}" alt="${escapeHtml(ev.title || "")}" loading="lazy" data-edit="${escapeHtml(filePath)}#frontmatter.image" data-edit-type="image" />`
+            : "";
+          const dateHtml = ev.date
+            ? `<span class="event-card-date"><span class="event-date-day">${escapeHtml(date.day)}</span><span class="event-date-month">${escapeHtml(date.month)}</span></span>`
+            : "";
+          const draftBadgeHtml = isDraft
+            ? `<span class="event-draft-badge">Draft — hidden from public</span>`
+            : "";
+          const photosBadgeHtml =
+            photoCount > 0
+              ? `<span class="event-card-photos-badge"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg><span>${photoCount} ${photoCount === 1 ? "photo" : "photos"}</span></span>`
+              : "";
+          const eyebrowHtml = date.long
+            ? `<span class="event-card-eyebrow" data-edit="${escapeHtml(filePath)}#frontmatter.date">${escapeHtml(date.long)}</span>`
+            : "";
+          return `
+            <article class="event-card${isDraft ? " event-card--draft" : ""}" data-edit-item="${escapeHtml(filePath)}"${isDraft ? ' data-event-draft="true"' : ""}>
+              <a href="/gallery/${escapeHtml(slug)}/" class="event-card-image" aria-label="${escapeHtml(ev.title || "")}">
+                ${imgHtml}
+                ${dateHtml}
+                ${draftBadgeHtml}
+                ${photosBadgeHtml}
+              </a>
+              <div class="event-card-body">
+                ${eyebrowHtml}
+                <h3 data-edit="${escapeHtml(filePath)}#frontmatter.title"><a href="/gallery/${escapeHtml(slug)}/">${escapeHtml(ev.title || "")}</a></h3>
+                <p class="event-card-excerpt" data-edit="${escapeHtml(filePath)}#frontmatter.excerpt">${escapeHtml(ev.excerpt || "")}</p>
+                <a href="/gallery/${escapeHtml(slug)}/" class="event-card-link" data-edit="src/data/gallery.json#readMoreLabel">${escapeHtml(readMoreLabel)}</a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+      return true;
     },
 
     calendarGroups(groups, { escapeHtml, activeEditEl }) {
