@@ -35,6 +35,20 @@ const MONTHS_LONG = [
 
 const eventModules = import.meta.glob("../data/events/*.md", { eager: true });
 
+// Accept either a YAML list or a comma/newline-separated string of photo paths.
+const toPhotoList = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.map((v) => String(v).trim()).filter(Boolean);
+  }
+  if (typeof value === "string") {
+    return value
+      .split(/[\n,]/)
+      .map((v) => v.trim())
+      .filter(Boolean);
+  }
+  return [];
+};
+
 const events = Object.entries(eventModules)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([path, mod]: [string, any]) => {
@@ -48,7 +62,7 @@ const events = Object.entries(eventModules)
       date: fm.date ?? "",
       image: fm.image ?? "",
       excerpt: fm.excerpt ?? "",
-      photos: Array.isArray(fm.photos) ? fm.photos : [],
+      photos: toPhotoList(fm.photos),
     };
   });
 
