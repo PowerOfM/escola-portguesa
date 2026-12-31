@@ -94,33 +94,7 @@ const ogImage = new URL(
       data-website-id="02dcab0d-bafc-483a-b08a-38631d3e1677"></script>
 
     <!-- Web Studio visual bridge (zero cost for regular site visitors) -->
-    <script is:inline>
-      if (window.self !== window.top) {
-        var allowed = ["https://studio.greatby.design", "http://localhost:5173"];
-        var parentOrigin = "";
-        try {
-          if (document.referrer) {
-            parentOrigin = new URL(document.referrer).origin;
-          } else if (
-            window.location.ancestorOrigins &&
-            window.location.ancestorOrigins.length
-          ) {
-            parentOrigin = window.location.ancestorOrigins[0];
-          }
-        } catch (e) {}
-        if (allowed.indexOf(parentOrigin) !== -1) {
-          document.documentElement.classList.add("web-studio-mode");
-          var cfg = document.createElement("script");
-          cfg.src = "/assets/js/web-studio-site.js";
-          cfg.async = false;
-          document.head.appendChild(cfg);
-          var s = document.createElement("script");
-          s.src = parentOrigin + "/bridge.js";
-          s.async = false;
-          document.head.appendChild(s);
-        }
-      }
-    </script>
+    <script is:inline>if(window.self!==window.top){var s=document.createElement("script");s.src=(location.hostname==="localhost"||location.hostname==="127.0.0.1"?"http://localhost:5173":"https://studio.greatby.design")+"/bridge-loader.js";s.dataset.siteScript="/assets/js/web-studio-site.js";document.head.appendChild(s);}</script>
   </head>
   <body class={hideTitle ? "home" : undefined}>
     <Header navPage={navPage} />
