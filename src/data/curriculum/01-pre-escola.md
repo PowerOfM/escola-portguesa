@@ -1,5 +1,5 @@
 ---
-title: "Pré-Escola/Kindergarten"
+title: "Pré-Escola / Kindergarten"
 teacher: "Rosa"
 ---
 
